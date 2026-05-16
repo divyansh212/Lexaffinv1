@@ -1,0 +1,27 @@
+# fly.toml — Fly.io configuration for the Lexaffin worker
+# Run from backend/ directory:
+#   fly launch --no-deploy --copy-config
+#   fly secrets set HF_TOKEN=... SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... WORKER_SECRET=...
+#   fly deploy
+
+app = "lexaffin-worker"          # CHANGE THIS to a unique name when you fly launch
+primary_region = "bom"            # bom = Mumbai. Use "sin" (Singapore) or "nrt" (Tokyo) if bom unavailable
+
+[build]
+  dockerfile = "Dockerfile"
+
+[http_service]
+  internal_port = 8000
+  force_https = true
+  auto_stop_machines = "stop"      # Save money: sleep when idle
+  auto_start_machines = true
+  min_machines_running = 0         # Spin to zero when not in use
+  processes = ["app"]
+
+[[vm]]
+  cpu_kind = "shared"
+  cpus = 1
+  memory_mb = 1024                 # BGE model needs ~600 MB RAM in practice
+
+[env]
+  PORT = "8000"
